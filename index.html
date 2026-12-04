@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Изучение Java: Гостиница</title>
+    <style>
+        :root {
+            --bg-color: #f0f7f4;
+            --card-bg: #ffffff;
+            --text-main: #1a2a3a;
+            --text-muted: #5a6b7c;
+            --primary: #2d6a4f;
+            --primary-light: #d8f3dc;
+            --accent: #ffb703;
+            --border-color: #1d3557;
+            --code-bg: #1e1e1e;
+            --code-text: #d4d4d4;
+            --keyword: #569cd6;
+            --string: #ce9178;
+            --comment: #6a9955;
+            --method: #dcdcaa;
+            --class: #4ec9b0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding-bottom: 80px;
+        }
+
+        /* Header & Top Bar */
+        header {
+            background-color: var(--card-bg);
+            padding: 15px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 3px solid var(--border-color);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            font-size: 1.2rem;
+            color: var(--border-color);
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .mode-toggle {
+            background: var(--primary-light);
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .mode-toggle.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Search */
+        .search-bar {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-bar:focus {
+            border-color: var(--primary);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            overflow-x: auto;
+            background: var(--card-bg);
+            padding: 10px 15px;
+            gap: 10px;
+            border-bottom: 2px solid #e0e0e0;
+            scrollbar-width: none; /* Firefox */
+        }
+        .tabs::-webkit-scrollbar {
+            display: none; /* Safari and Chrome */
+        }
+
+        .tab-btn {
+            padding: 8px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            background: transparent;
+            color: var(--text-main);
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: var(--border-color);
+            color: white;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            padding: 15px 20px;
+            background: var(--bg-color);
+        }
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--text-muted);
+        }
+        .progress-bar-bg {
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Main Content */
+        main {
+            padding: 0 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 16px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 0 var(--border-color);
+            transition: transform 0.1s;
+        }
+        
+        .card:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 var(--border-color);
+        }
+
+        .card.know {
+            border-color: var(--primary);
+            box-shadow: 0 4px 0 var(--primary);
+        }
+
+        .card.repeat {
+            border-color: #e76f51;
+            box-shadow: 0 4px 0 #e76f51;
+        }
+
+        .code-block {
+            background-color: var(--code-bg);
+            padding: 15px;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.9rem;
+            color: var(--code-text);
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        /* Simple Syntax Highlighting */
+        .kw { color: var(--keyword); font-weight: bold; }
+        .str { color: var(--string); }
+        .com { color: var(--comment); font-style: italic; }
+        .cls { color: var(--class); }
+        .mth { color: var(--method); }
+
+        .explanation-wrapper {
+            padding: 15px;
+            background-color: #fafafa;
+            border-top: 2px dashed #e0e0e0;
+        }
+
+        .explanation-text {
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            padding: 15px;
+            background: #f0f4f8;
+            border-top: 2px solid var(--border-color);
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px;
+            border-radius: 10px;
+            border: 2px solid var(--border-color);
+            font-weight: bold;
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+            background: white;
+            color: var(--text-main);
+        }
+
+        .btn-know.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .btn-repeat.active { background: #e76f51; color: white; border-color: #e76f51; }
+
+        .btn-show {
+            background: var(--accent);
+            border-color: var(--border-color);
+            color: var(--border-color);
+            width: 100%;
+        }
+
+        /* Learning Mode Classes */
+        body.learning-mode .explanation-wrapper {
+            display: none;
+        }
+        body.learning-mode .explanation-wrapper.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        body.learning-mode .actions {
+            display: flex;
+        }
+        
+        body:not(.learning-mode) .actions .btn-know,
+        body:not(.learning-mode) .actions .btn-repeat,
+        body:not(.learning-mode) .actions .btn-show {
+            display: none;
+        }
+        
+        body:not(.learning-mode) .actions {
+            display: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* No results */
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-top">
+            <h1>☕ Java: Гостиница</h1>
+            <button id="modeToggle" class="mode-toggle">Режим чтения</button>
+        </div>
+        <input type="text" id="searchInput" class="search-bar" placeholder="Поиск по коду или объяснению...">
+    </header>
+
+    <div class="tabs" id="tabsContainer">
+        <!-- Tabs will be injected here -->
+    </div>
+
+    <div class="progress-container">
+        <div class="progress-text">
+            <span>Прогресс изучения</span>
+            <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progressFill"></div>
+        </div>
+    </div>
+
+    <main id="mainContainer">
+        <!-- Cards will be injected here -->
+    </main>
+
+    <script>
+        // --- DATA STRUCTURE ---
+        // Based on the provided text, mapping code to explanations.
+        const courseData = {
+            "Room.java": [
+                { id: "r1", code: "public class Room {", exp: "объявляется публичный класс Room. Он доступен из других классов программы (например, из Booking и HotelService)." },
+                { id: "r2", code: "    private final int id;", exp: "приватное неизменяемое поле целого типа (int) для хранения номера/идентификатора комнаты (например, 1, 2). private закрывает прямой доступ извне, final означает, что значение задаётся один раз и больше не меняется." },
+                { id: "r3", code: "    private final String type;", exp: "приватное неизменяемое строковое поле (String) для хранения типа номера (например, \"Люкс\" или \"Стандарт\")." },
+                { id: "r4", code: "    public Room(int id, String type) {", exp: "конструктор класса Room. Вызывается при создании нового объекта через new Room(...) и принимает два аргумента: id и type." },
+                { id: "r5", code: "        this.id = id;", exp: "записывает переданный параметр id в поле текущего объекта Room. Ключевое слово this нужно, чтобы отличить поле объекта от параметра конструктора с тем же именем." },
+                { id: "r6", code: "        this.type = type;", exp: "записывает переданный параметр type в поле type текущего объекта." },
+                { id: "r7", code: "    }", exp: "закрывает тело конструктора." },
+                { id: "r8", code: "    public int getId() {", exp: "публичный геттер (метод чтения), позволяющий другим классам безопасно узнать id номера." },
+                { id: "r9", code: "        return id;", exp: "возвращает значение поля id." },
+                { id: "r10", code: "    }", exp: "конец метода getId()." },
+                { id: "r11", code: "    public String getType() {", exp: "публичный геттер для чтения типа номера." },
+                { id: "r12", code: "        return type;", exp: "возвращает значение поля type." },
+                { id: "r13", code: "    }", exp: "конец метода getType()." },
+                { id: "r14", code: "    @Override", exp: "аннотация, говорящая компилятору, что мы осознанно переопределяем метод родительского класса (в данном случае Object.toString()). Если допустить опечатку в имени метода, компилятор сразу выдаст ошибку." },
+                { id: "r15", code: "    public String toString() {", exp: "метод, который преобразует объект Room в читаемую строку." },
+                { id: "r16", code: "        return \"Номер №\" + id + \" (\" + type + \")\";", exp: "склеивает текст, id и type в строку вида \"Номер №1 (Люкс)\"." },
+                { id: "r17", code: "    }", exp: "конец метода toString()." },
+                { id: "r18", code: "}", exp: "конец класса Room." }
+            ],
+            "Booking.java": [
+                { id: "b1", code: "public class Booking {", exp: "Начало класса Booking. Этот класс описывает саму бронь." },
+                { id: "b2", code: "    public enum Status {", exp: "объявляет публичное перечисление Status внутри Booking. Оно задаёт фиксированный набор возможных статусов брони." },
+                { id: "b3", code: "        CREATED(\"Создана\"),", exp: "первая константа перечисления (бронь только создана); в скобках ей передаётся читаемое русское название \"Создана\"." },
+                { id: "b4", code: "        IN_PROGRESS(\"Гость заселен\"),", exp: "вторая константа перечисления с текстом \"Гость заселен\"." },
+                { id: "b5", code: "        COMPLETED(\"Гость выселен\");", exp: "третья (и последняя) константа с текстом \"Гость выселен\"; точка с запятой завершает список констант, так как дальше идут поля и методы enum." },
+                { id: "b6", code: "        private final String displayName;", exp: "неизменяемое приватное поле, хранящее русское название статуса для вывода." },
+                { id: "b7", code: "        Status(String displayName) {", exp: "конструктор enum (в Java конструкторы перечисления всегда неявно приватные, даже без написания private)." },
+                { id: "b8", code: "            this.displayName = displayName;", exp: "сохраняет переданное название статуса в поле displayName." },
+                { id: "b9", code: "        }", exp: "конец конструктора Status." },
+                { id: "b10", code: "        @Override", exp: "аннотация переопределения метода toString()." },
+                { id: "b11", code: "        public String toString() {", exp: "при выводе статуса в строку возвращает понятный русский текст вместо имени константы вроде CREATED." },
+                { id: "b12", code: "            return displayName;", exp: "возвращает значение displayName." },
+                { id: "b13", code: "        }", exp: "конец toString() у Status." },
+                { id: "b14", code: "    }", exp: "конец перечисления Status." },
+                { id: "b15", code: "    private final int id;", exp: "неизменяемый идентификатор брони." },
+                { id: "b16", code: "    private final String guestName;", exp: "неизменяемое ФИО гостя." },
+                { id: "b17", code: "    private final String dates;", exp: "неизменяемые даты проживания." },
+                { id: "b18", code: "    private final String description;", exp: "неизменяемые пожелания или описание." },
+                { id: "b19", code: "    private Room room;", exp: "ссылка на назначенный номер типа Room (не final, потому что номер может быть назначен уже после создания брони; по умолчанию при создании объекта равна null)." },
+                { id: "b20", code: "    private Status status;", exp: "текущий статус брони типа Status (не final, потому что статус меняется в процессе жизни брони: создана -> заселён -> выселен)." },
+                { id: "b21", code: "    public Booking(int id, String guestName, String dates, String description) {", exp: "конструктор брони. Номер и статус в параметры конструктора не передаются: номер назначается отдельно, а статус задаётся автоматически." },
+                { id: "b22", code: "        this.id = id;", exp: "записывает идентификатор брони." },
+                { id: "b23", code: "        this.guestName = guestName;", exp: "записывает ФИО гостя." },
+                { id: "b24", code: "        this.dates = dates;", exp: "записывает даты проживания." },
+                { id: "b25", code: "        this.description = description;", exp: "записывает пожелания/описание." },
+                { id: "b26", code: "        this.status = Status.CREATED;", exp: "при создании любая новая бронь сразу получает начальный статус CREATED («Создана»)." },
+                { id: "b27", code: "    }", exp: "конец конструктора Booking." },
+                { id: "b28", code: "    public int getId() {", exp: "геттер идентификатора брони (нужен сервису, чтобы находить нужную бронь по ID)." },
+                { id: "b29", code: "        return id;", exp: "возвращает id брони." },
+                { id: "b30", code: "    }", exp: "конец getId()." },
+                { id: "b31", code: "    public void setRoom(Room room) {", exp: "сеттер для назначения номера брони." },
+                { id: "b32", code: "        this.room = room;", exp: "сохраняет ссылку на объект Room в поле room." },
+                { id: "b33", code: "    }", exp: "конец setRoom()." },
+                { id: "b34", code: "    public void setStatus(Status status) {", exp: "сеттер для обновления статуса брони." },
+                { id: "b35", code: "        this.status = status;", exp: "сохраняет новый статус в поле status." },
+                { id: "b36", code: "    }", exp: "конец setStatus()." },
+                { id: "b37", code: "    @Override", exp: "аннотация переопределения toString() для класса Booking." },
+                { id: "b38", code: "    public String toString() {", exp: "формирует сводную текстовую строку со всеми данными о брони." },
+                { id: "b39", code: "        String roomInfo = room == null ? \"не назначен\" : room.toString();", exp: "тернарный оператор: если room ещё не назначен (null), в roomInfo запишется \"не назначен\", иначе вызовется room.toString() (например, \"Номер №1 (Люкс)\")." },
+                { id: "b40", code: "        return \"Бронь №\" + id", exp: "начинает строку с номера брони." },
+                { id: "b41", code: "                + \" | Гость: \" + guestName", exp: "добавляет ФИО гостя." },
+                { id: "b42", code: "                + \" | Даты: \" + dates", exp: "добавляет даты проживания." },
+                { id: "b43", code: "                + \" | Пожелания: \" + description", exp: "добавляет пожелания." },
+                { id: "b44", code: "                + \" | Номер: \" + roomInfo", exp: "добавляет информацию о номере или \"не назначен\"." },
+                { id: "b45", code: "                + \" | Статус: \" + status;", exp: "добавляет статус (при конкатенации со строкой автоматически вызывается status.toString(), вернётся \"Создана\", \"Гость заселен\" или \"Гость выселен\")." },
+                { id: "b46", code: "    }", exp: "конец toString() у Booking." },
+                { id: "b47", code: "}", exp: "конец класса Booking." }
+            ],
+            "HotelService.java": [
+                { id: "hs1", code: "import java.util.ArrayList;", exp: "подключает динамический список ArrayList из стандартной библиотеки Java." },
+                { id: "hs2", code: "import java.util.Collections;", exp: "подключает утилитный класс Collections (нужен для создания неизменяемой обёртки над списком)." },
+                { id: "hs3", code: "import java.util.List;", exp: "подключает интерфейс List, поверх которого строятся списки." },
+                { id: "hs4", code: "public class HotelService {", exp: "объявляет публичный сервисный класс HotelService." },
+                { id: "hs5", code: "    private final List<Booking> bookings = new ArrayList<>();", exp: "приватный список всех броней, реализованный через ArrayList. Ссылка bookings объявлена final (сам объект списка не заменяется на другой), но элементы внутрь списка добавлять можно." },
+                { id: "hs6", code: "    private final List<Room> rooms = new ArrayList<>();", exp: "приватный список всех номеров гостиницы (ArrayList)." },
+                { id: "hs7", code: "    private int nextBookingId = 1;", exp: "счётчик для генерации следующего ID брони; начинается с 1." },
+                { id: "hs8", code: "    private int nextRoomId = 1;", exp: "счётчик для генерации следующего ID номера; начинается с 1." },
+                { id: "hs9", code: "    public Booking createBooking(String guestName, String dates, String description) {", exp: "создаёт новую бронь по данным гостя, датам и пожеланиям." },
+                { id: "hs10", code: "        Booking booking = new Booking(nextBookingId++, guestName, dates, description);", exp: "создаёт объект Booking. Постфиксный инкремент nextBookingId++ сначала передаёт текущее значение (например, 1) в конструктор, а затем увеличивает счётчик на 1 (становится 2) для следующей брони." },
+                { id: "hs11", code: "        bookings.add(booking);", exp: "добавляет созданную бронь в список bookings." },
+                { id: "hs12", code: "        return booking;", exp: "возвращает созданный объект Booking вызывающему коду (например, чтобы Main мог вывести его ID)." },
+                { id: "hs13", code: "    }", exp: "конец createBooking." },
+                { id: "hs14", code: "    public Room addRoom(String type) {", exp: "добавляет новый номер в номерной фонд по его типу." },
+                { id: "hs15", code: "        Room room = new Room(nextRoomId++, type);", exp: "создаёт объект Room с текущим nextRoomId и после этого увеличивает счётчик на 1." },
+                { id: "hs16", code: "        rooms.add(room);", exp: "сохраняет номер в список rooms." },
+                { id: "hs17", code: "        return room;", exp: "возвращает созданный объект Room." },
+                { id: "hs18", code: "    }", exp: "конец addRoom." },
+                { id: "hs19", code: "    public boolean assignRoom(int bookingId, int roomId) {", exp: "пытается назначить номер roomId броне bookingId и возвращает true при успехе или false при неудаче." },
+                { id: "hs20", code: "        Booking booking = findBooking(bookingId);", exp: "ищет бронь с нужным bookingId (вернёт объект или null, если не найдена)." },
+                { id: "hs21", code: "        Room room = findRoom(roomId);", exp: "ищет номер с нужным roomId (вернёт объект или null, если не найден)." },
+                { id: "hs22", code: "        if (booking == null || room == null) {", exp: "проверяет, не отсутствует ли хотя бы одна из сущностей (|| — логическое «ИЛИ»)." },
+                { id: "hs23", code: "            return false;", exp: "если бронь или номер не найдены, прерывает выполнение и возвращает false." },
+                { id: "hs24", code: "        }", exp: "конец проверки if." },
+                { id: "hs25", code: "        booking.setRoom(room);", exp: "привязывает найденный номер к найденной брони." },
+                { id: "hs26", code: "        return true;", exp: "сообщает, что назначение прошло успешно." },
+                { id: "hs27", code: "    }", exp: "конец assignRoom." },
+                { id: "hs28", code: "    public boolean changeBookingStatus(int bookingId, Booking.Status status) {", exp: "меняет статус брони с указанным bookingId на status." },
+                { id: "hs29", code: "        Booking booking = findBooking(bookingId);", exp: "ищет бронь по ID." },
+                { id: "hs30", code: "        if (booking == null) {", exp: "если бронь с таким ID не найдена:" },
+                { id: "hs31", code: "            return false;", exp: "возвращает false." },
+                { id: "hs32", code: "        }", exp: "конец if." },
+                { id: "hs33", code: "        booking.setStatus(status);", exp: "устанавливает броне новый статус." },
+                { id: "hs34", code: "        return true;", exp: "возвращает true, подтверждая изменение статуса." },
+                { id: "hs35", code: "    }", exp: "конец changeBookingStatus." },
+                { id: "hs36", code: "    public List<Booking> getBookings() {", exp: "возвращает список броней для чтения." },
+                { id: "hs37", code: "        return Collections.unmodifiableList(bookings);", exp: "оборачивает bookings так, что внешний код может смотреть элементы и проверять размер/пустоту, но попытка вызвать add, remove или clear напрямую на этом списке выбросит UnsupportedOperationException." },
+                { id: "hs38", code: "    }", exp: "конец getBookings." },
+                { id: "hs39", code: "    private Booking findBooking(int bookingId) {", exp: "внутренний метод поиска брони по ID (не доступен снаружи класса)." },
+                { id: "hs40", code: "        for (Booking booking : bookings) {", exp: "цикл for-each: последовательно перебирает каждую бронь booking из списка bookings." },
+                { id: "hs41", code: "            if (booking.getId() == bookingId) {", exp: "сравнивает ID текущей брони с искомым bookingId." },
+                { id: "hs42", code: "                return booking;", exp: "если совпало, сразу возвращает найденную бронь." },
+                { id: "hs43", code: "            }", exp: "конец if." },
+                { id: "hs44", code: "        }", exp: "конец цикла for." },
+                { id: "hs45", code: "        return null;", exp: "если цикл прошёл весь список и ничего не нашёл, возвращает null." },
+                { id: "hs46", code: "    }", exp: "конец findBooking." },
+                { id: "hs47", code: "    private Room findRoom(int roomId) {", exp: "внутренний метод поиска номера по ID." },
+                { id: "hs48", code: "        for (Room room : rooms) {", exp: "перебирает все номера из списка rooms." },
+                { id: "hs49", code: "            if (room.getId() == roomId) {", exp: "проверяет совпадение ID номера с roomId." },
+                { id: "hs50", code: "                return room;", exp: "возвращает найденный номер." },
+                { id: "hs51", code: "            }", exp: "конец if." },
+                { id: "hs52", code: "        }", exp: "конец цикла for." },
+                { id: "hs53", code: "        return null;", exp: "возвращает null, если номер не найден." },
+                { id: "hs54", code: "    }", exp: "конец findRoom." },
+                { id: "hs55", code: "}", exp: "конец класса HotelService." }
+            ],
+            "Main.java": [
+                { id: "m1", code: "import java.util.Scanner;", exp: "подключает класс Scanner для чтения строк из стандартного ввода (клавиатуры)." },
+                { id: "m2", code: "public class Main {", exp: "объявляет публичный класс Main." },
+                { id: "m3", code: "    public static void main(String[] args) {", exp: "главный метод, с которого JVM начинает выполнение программы (public — доступен отовсюду, static — вызывается без создания объекта Main, void — ничего не возвращает, String[] args — аргументы командной строки)." },
+                { id: "m4", code: "        Scanner scanner = new Scanner(System.in);", exp: "создаёт сканер, читающий ввод пользователя из консоли (System.in)." },
+                { id: "m5", code: "        HotelService service = new HotelService();", exp: "создаёт один экземпляр сервиса для работы программы." },
+                { id: "m6", code: "        boolean running = true;", exp: "логический флаг управления главным циклом (true — программа работает, false — пора завершать)." },
+                { id: "m7", code: "        while (running) {", exp: "цикл работает, пока running равно true." },
+                { id: "m8", code: "            printMenu();", exp: "вызывает вспомогательный метод вывода меню в консоль." },
+                { id: "m9", code: "            int choice = readInt(scanner, \"Выберите действие: \");", exp: "безопасно считывает выбранный пользователем пункт меню как целое число int." },
+                { id: "m10", code: "            switch (choice) {", exp: "оператор выбора ветки выполнения в зависимости от значения choice." },
+                { id: "m11", code: "                case 1:", exp: "если пользователь ввёл 1:" },
+                { id: "m12", code: "                    addBooking(scanner, service);", exp: "запускает сценарий создания новой брони." },
+                { id: "m13", code: "                    break;", exp: "выходит из switch, чтобы не провалиться в следующие case." },
+                { id: "m14", code: "                case 2:", exp: "если выбрано 2:" },
+                { id: "m15", code: "                    addRoom(scanner, service);", exp: "запускает сценарий добавления номера." },
+                { id: "m16", code: "                    break;", exp: "выход из switch." },
+                { id: "m17", code: "                case 3:", exp: "если выбрано 3:" },
+                { id: "m18", code: "                    showBookings(service);", exp: "выводит список всех броней." },
+                { id: "m19", code: "                    break;", exp: "выход из switch." },
+                { id: "m20", code: "                case 4:", exp: "если выбрано 4:" },
+                { id: "m21", code: "                    assignRoom(scanner, service);", exp: "запускает сценарий назначения номера броне." },
+                { id: "m22", code: "                    break;", exp: "выход из switch." },
+                { id: "m23", code: "                case 5:", exp: "если выбрано 5:" },
+                { id: "m24", code: "                    changeBookingStatus(scanner, service);", exp: "запускает сценарий смены статуса брони." },
+                { id: "m25", code: "                    break;", exp: "выход из switch." },
+                { id: "m26", code: "                case 0:", exp: "если выбрано 0:" },
+                { id: "m27", code: "                    running = false;", exp: "меняет флаг, чтобы после завершения текущей итерации цикл while остановился." },
+                { id: "m28", code: "                    System.out.println(\"Работа программы завершена.\");", exp: "печатает прощальное сообщение." },
+                { id: "m29", code: "                    break;", exp: "выход из switch." },
+                { id: "m30", code: "                default:", exp: "выполняется, если введено целое число, которого нет среди 1..5 и 0." },
+                { id: "m31", code: "                    System.out.println(\"Нет такого пункта меню.\");", exp: "сообщает об ошибке выбора; break в конце default не обязателен, но здесь switch всё равно заканчивается." },
+                { id: "m32", code: "            }", exp: "конец switch." },
+                { id: "m33", code: "        }", exp: "конец цикла while (running)." },
+                { id: "m34", code: "        scanner.close();", exp: "закрывает Scanner и освобождает связанный поток ввода после выхода из цикла." },
+                { id: "m35", code: "    }", exp: "конец метода main." },
+                { id: "m36", code: "    private static void printMenu() {", exp: "приватный статический метод вывода меню; вызывается внутри статических методов Main без создания объекта Main." },
+                { id: "m37", code: "        System.out.println(\"\\n=== Гостиница: Бронирование номеров ===\");", exp: "печатает заголовок меню с переводом строки \\n в начале для визуального отступа." },
+                { id: "m38", code: "        System.out.println(\"1. Создать бронь\");\n        System.out.println(\"2. Добавить номер в фонд\");\n        System.out.println(\"3. Показать все брони\");\n        System.out.println(\"4. Назначить номер для брони\");\n        System.out.println(\"5. Изменить статус брони\");\n        System.out.println(\"0. Выход\");", exp: "Следующие 6 строк System.out.println(...) выводят пункты меню с 1 по 5 и 0 для выхода." },
+                { id: "m39", code: "    }", exp: "конец printMenu()." },
+                { id: "m40", code: "    private static void addBooking(Scanner scanner, HotelService service) {", exp: "метод диалога создания брони. Использует print (без переноса строки), чтобы пользователь вводил текст сразу после приглашения." },
+                { id: "m41", code: "        System.out.print(\"ФИО гостя: \");", exp: "выводит приглашение ввести ФИО." },
+                { id: "m42", code: "        String guestName = scanner.nextLine().trim();", exp: "считывает всю введённую строку и вызывает .trim(), чтобы убрать случайные пробелы в начале и конце строки." },
+                { id: "m43", code: "        System.out.print(\"Даты проживания (например, 12.05-15.05): \");", exp: "приглашение ввести даты." },
+                { id: "m44", code: "        String dates = scanner.nextLine().trim();", exp: "считывает и обрезает края у строки дат." },
+                { id: "m45", code: "        System.out.print(\"Пожелания/Описание: \");", exp: "приглашение ввести пожелания." },
+                { id: "m46", code: "        String description = scanner.nextLine().trim();", exp: "считывает и обрезает края у строки пожеланий." },
+                { id: "m47", code: "        Booking booking = service.createBooking(guestName, dates, description);", exp: "передаёт данные в HotelService и получает созданный объект Booking." },
+                { id: "m48", code: "        System.out.println(\"Создана бронь №\" + booking.getId() + \".\");", exp: "выводит подтверждение с присвоенным номером брони." },
+                { id: "m49", code: "    }", exp: "конец addBooking." },
+                { id: "m50", code: "    private static void addRoom(Scanner scanner, HotelService service) {", exp: "метод диалога добавления номера." },
+                { id: "m51", code: "        System.out.print(\"Тип номера (Стандарт, Люкс и т.д.): \");", exp: "выводит подсказку о типе номера." },
+                { id: "m52", code: "        String type = scanner.nextLine().trim();", exp: "считывает тип номера без лишних пробелов по краям." },
+                { id: "m53", code: "        Room room = service.addRoom(type);", exp: "добавляет номер через HotelService и сохраняет ссылку на созданный Room." },
+                { id: "m54", code: "        System.out.println(\"Добавлен номер №\" + room.getId() + \" (\" + room.getType() + \").\");", exp: "выводит ID и тип добавленного номера." },
+                { id: "m55", code: "    }", exp: "конец addRoom." },
+                { id: "m56", code: "    private static void showBookings(HotelService service) {", exp: "метод вывода всех броней." },
+                { id: "m57", code: "        if (service.getBookings().isEmpty()) {", exp: "получает список броней и проверяет, пуст ли он (isEmpty() возвращает true, если броней ещё нет)." },
+                { id: "m58", code: "            System.out.println(\"Броней пока нет.\");", exp: "сообщает, что список пуст." },
+                { id: "m59", code: "            return;", exp: "досрочно выходит из метода showBookings." },
+                { id: "m60", code: "        }", exp: "конец if." },
+                { id: "m61", code: "        for (Booking booking : service.getBookings()) {", exp: "перебирает каждую бронь в возвращённом списке." },
+                { id: "m62", code: "            System.out.println(booking);", exp: "печатает бронь; при этом автоматически вызывается booking.toString()." },
+                { id: "m63", code: "        }", exp: "конец цикла for." },
+                { id: "m64", code: "    }", exp: "конец showBookings." },
+                { id: "m65", code: "    private static void assignRoom(Scanner scanner, HotelService service) {", exp: "метод назначения номера броне." },
+                { id: "m66", code: "        int bookingId = readInt(scanner, \"Номер брони: \");", exp: "безопасно считывает ID брони." },
+                { id: "m67", code: "        int roomId = readInt(scanner, \"Номер комнаты: \");", exp: "безопасно считывает ID номера." },
+                { id: "m68", code: "        if (service.assignRoom(bookingId, roomId)) {", exp: "вызывает service.assignRoom(...) и проверяет булев результат (true или false)." },
+                { id: "m69", code: "            System.out.println(\"Номер успешно назначен.\");", exp: "выводит сообщение об успехе при true." },
+                { id: "m70", code: "        } else {", exp: "ветка при false." },
+                { id: "m71", code: "            System.out.println(\"Бронь или номер с таким ID не найдены.\");", exp: "выводит сообщение об ошибке, если не нашлась бронь или номер." },
+                { id: "m72", code: "        }", exp: "конец if-else." },
+                { id: "m73", code: "    }", exp: "конец assignRoom." },
+                { id: "m74", code: "    private static void changeBookingStatus(Scanner scanner, HotelService service) {", exp: "метод смены статуса брони." },
+                { id: "m75", code: "        int bookingId = readInt(scanner, \"Номер брони: \");", exp: "считывает ID брони." },
+                { id: "m76", code: "        System.out.println(\"1. Создана\");\n        System.out.println(\"2. Гость заселен\");\n        System.out.println(\"3. Гость выселен\");", exp: "Следующие три System.out.println(...) показывают список вариантов статуса (1, 2, 3)." },
+                { id: "m77", code: "        int statusChoice = readInt(scanner, \"Новый статус: \");", exp: "считывает выбор статуса как целое число." },
+                { id: "m78", code: "        Booking.Status status;", exp: "объявляет переменную для выбранного статуса (пока без значения)." },
+                { id: "m79", code: "        switch (statusChoice) {", exp: "переводит числовой выбор пользователя в конкретное значение enum." },
+                { id: "m80", code: "            case 1:\n                status = Booking.Status.CREATED;\n                break;", exp: "при выборе 1 ставит статус CREATED и выходит из switch." },
+                { id: "m81", code: "            case 2:\n                status = Booking.Status.IN_PROGRESS;\n                break;", exp: "при выборе 2 ставит статус IN_PROGRESS и выходит из switch." },
+                { id: "m82", code: "            case 3:\n                status = Booking.Status.COMPLETED;\n                break;", exp: "при выборе 3 ставит статус COMPLETED и выходит из switch." },
+                { id: "m83", code: "            default:", exp: "если введено другое число (например, 9 или -1):" },
+                { id: "m84", code: "                System.out.println(\"Нет такого статуса.\");", exp: "выводит сообщение об ошибке." },
+                { id: "m85", code: "                return;", exp: "сразу выходит из changeBookingStatus, не вызывая сервис." },
+                { id: "m86", code: "        }", exp: "конец switch." },
+                { id: "m87", code: "        if (service.changeBookingStatus(bookingId, status)) {", exp: "передаёт ID брони и новый статус в HotelService." },
+                { id: "m88", code: "            System.out.println(\"Статус брони обновлён.\");", exp: "выводит подтверждение при true." },
+                { id: "m89", code: "        } else {", exp: "если бронь не найдена (false):" },
+                { id: "m90", code: "            System.out.println(\"Бронь с таким номером не найдена.\");", exp: "выводит сообщение об ошибке." },
+                { id: "m91", code: "        }", exp: "конец if-else." },
+                { id: "m92", code: "    }", exp: "конец changeBookingStatus." },
+                { id: "m93", code: "    private static int readInt(Scanner scanner, String prompt) {", exp: "вспомогательный метод безопасного чтения целого числа с выводом приглашения prompt." },
+                { id: "m94", code: "        while (true) {", exp: "бесконечный цикл повтора запроса, пока пользователь не введёт корректное целое число." },
+                { id: "m95", code: "            System.out.print(prompt);", exp: "выводит текст приглашения (например, \"Выберите действие: \")." },
+                { id: "m96", code: "            String input = scanner.nextLine().trim();", exp: "читает строку целиком и убирает пробелы по краям (использование nextLine() вместо nextInt() избавляет от проблем с оставшимся символом перевода строки в буфере сканера)." },
+                { id: "m97", code: "            try {", exp: "начало блока, в котором может возникнуть исключение при парсинге." },
+                { id: "m98", code: "                return Integer.parseInt(input);", exp: "пытается превратить строку input в int; если всё хорошо, сразу возвращает число и завершает readInt." },
+                { id: "m99", code: "            } catch (NumberFormatException exception) {", exp: "перехватывает NumberFormatException, если введена не цифра (например, буквы или пустая строка)." },
+                { id: "m100", code: "                System.out.println(\"Введите целое число.\");", exp: "просит ввести целое число и не даёт программе упасть." },
+                { id: "m101", code: "            }", exp: "конец catch." },
+                { id: "m102", code: "        }", exp: "конец цикла while (true)." },
+                { id: "m103", code: "    }", exp: "конец метода readInt." },
+                { id: "m104", code: "}", exp: "конец класса Main." }
+            ]
+        };
+
+        // --- STATE & LOGIC ---
+        let currentFile = "Room.java";
+        let isLearningMode = false;
+        let searchQuery = "";
+        
+        // Load progress from LocalStorage
+        let progressData = JSON.parse(localStorage.getItem('javaCourseProgress')) || {};
+
+        // Initialize DOM Elements
+        const tabsContainer = document.getElementById('tabsContainer');
+        const mainContainer = document.getElementById('mainContainer');
+        const modeToggle = document.getElementById('modeToggle');
+        const searchInput = document.getElementById('searchInput');
+        const progressPercent = document.getElementById('progressPercent');
+        const progressFill = document.getElementById('progressFill');
+
+        // --- SYNTAX HIGHLIGHTER (Simple Regex) ---
+        function highlightJava(code) {
+            // Escape HTML
+            let escaped = code.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            
+            // Strings
+            escaped = escaped.replace(/(["'])(?:(?=(\\?))\2.)*?\1/g, '<span class="str">$&</span>');
+            // Comments
+            escaped = escaped.replace(/(\/\/.*)/g, '<span class="com">$1</span>');
+            // Keywords
+            const keywords = /\b(public|private|protected|class|enum|void|int|boolean|String|final|new|return|if|else|switch|case|default|break|try|catch|import|package|static|this)\b/g;
+            escaped = escaped.replace(keywords, '<span class="kw">$&</span>');
+            // Classes (Capitalized words)
+            escaped = escaped.replace(/\b([A-Z][a-zA-Z0-9_]*)\b/g, '<span class="cls">$1</span>');
+            // Methods (word followed by parenthesis)
+            escaped = escaped.replace(/\b([a-zA-Z0-9_]+)(?=\()/g, '<span class="mth">$1</span>');
+
+            return escaped;
+        }
+
+        // --- RENDER FUNCTIONS ---
+        function renderTabs() {
+            tabsContainer.innerHTML = '';
+            Object.keys(courseData).forEach(file => {
+                const btn = document.createElement('button');
+                btn.className = `tab-btn ${file === currentFile ? 'active' : ''}`;
+                btn.textContent = file;
+                btn.onclick = () => {
+                    currentFile = file;
+                    renderTabs();
+                    renderCards();
+                };
+                tabsContainer.appendChild(btn);
+            });
+        }
+
+        function getStatus(id) {
+            return progressData[id] || 'unseen';
+        }
+
+        function saveProgress(id, status) {
+            progressData[id] = status;
+            localStorage.setItem('javaCourseProgress', JSON.stringify(progressData));
+            updateProgressBar();
+        }
+
+        function updateProgressBar() {
+            const currentCards = courseData[currentFile];
+            const total = currentCards.length;
+            let known = 0;
+            
+            currentCards.forEach(card => {
+                if (getStatus(card.id) === 'know') known++;
+            });
+
+            const percent = total === 0 ? 0 : Math.round((known / total) * 100);
+            progressPercent.textContent = `${percent}% (${known}/${total})`;
+            progressFill.style.width = `${percent}%`;
+        }
+
+        function renderCards() {
+            mainContainer.innerHTML = '';
+            const cards = courseData[currentFile];
+            let hasResults = false;
+
+            cards.forEach(card => {
+                // Search filter
+                if (searchQuery && !card.code.toLowerCase().includes(searchQuery.toLowerCase()) && !card.exp.toLowerCase().includes(searchQuery.toLowerCase())) {
+                    return;
+                }
+                hasResults = true;
+
+                const status = getStatus(card.id);
+                const cardEl = document.createElement('div');
+                cardEl.className = `card ${status !== 'unseen' ? status : ''}`;
+                cardEl.id = `card-${card.id}`;
+
+                // Code block
+                const codeEl = document.createElement('div');
+                codeEl.className = 'code-block';
+                codeEl.innerHTML = highlightJava(card.code);
+
+                // Explanation wrapper
+                const expWrapper = document.createElement('div');
+                expWrapper.className = 'explanation-wrapper';
+                
+                const expText = document.createElement('div');
+                expText.className = 'explanation-text';
+                expText.textContent = card.exp;
+                expWrapper.appendChild(expText);
+
+                // Actions (Learn Mode only)
+                const actionsEl = document.createElement('div');
+                actionsEl.className = 'actions';
+
+                const btnShow = document.createElement('button');
+                btnShow.className = 'btn btn-show';
+                btnShow.textContent = 'Показать объяснение';
+                btnShow.onclick = () => {
+                    expWrapper.classList.add('show');
+                    btnShow.style.display = 'none';
+                };
+
+                const btnKnow = document.createElement('button');
+                btnKnow.className = `btn btn-know ${status === 'know' ? 'active' : ''}`;
+                btnKnow.textContent = 'Знаю';
+                btnKnow.onclick = () => {
+                    saveProgress(card.id, 'know');
+                    cardEl.className = 'card know';
+                    btnKnow.classList.add('active');
+                    btnRepeat.classList.remove('active');
+                };
+
+                const btnRepeat = document.createElement('button');
+                btnRepeat.className = `btn btn-repeat ${status === 'repeat' ? 'active' : ''}`;
+                btnRepeat.textContent = 'Повторить';
+                btnRepeat.onclick = () => {
+                    saveProgress(card.id, 'repeat');
+                    cardEl.className = 'card repeat';
+                    btnRepeat.classList.add('active');
+                    btnKnow.classList.remove('active');
+                    expWrapper.classList.remove('show');
+                    btnShow.style.display = 'block'; // Force show button to reappear if they repeat
+                };
+
+                actionsEl.appendChild(btnShow);
+                actionsEl.appendChild(btnKnow);
+                actionsEl.appendChild(btnRepeat);
+
+                // Assemble Card
+                cardEl.appendChild(codeEl);
+                cardEl.appendChild(expWrapper);
+                cardEl.appendChild(actionsEl);
+                
+                mainContainer.appendChild(cardEl);
+            });
+
+            if (!hasResults) {
+                mainContainer.innerHTML = '<div class="no-results">Ничего не найдено по запросу.</div>';
+            }
+
+            updateProgressBar();
+        }
+
+        // --- EVENT LISTENERS ---
+        modeToggle.addEventListener('click', () => {
+            isLearningMode = !isLearningMode;
+            if (isLearningMode) {
+                document.body.classList.add('learning-mode');
+                modeToggle.textContent = 'Режим заучивания';
+                modeToggle.classList.add('active');
+            } else {
+                document.body.classList.remove('learning-mode');
+                modeToggle.textContent = 'Режим чтения';
+                modeToggle.classList.remove('active');
+            }
+            renderCards(); // Re-render to apply default states
+        });
+
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderCards();
+        });
+
+        // --- INIT ---
+        renderTabs();
+        renderCards();
+
+    </script>
+</body>
+</html>
