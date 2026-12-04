@@ -6,6 +6,7 @@
     <title>Изучение Java: Гостиница</title>
     <style>
         :root {
+            /* Светлая тема (по умолчанию) */
             --bg-color: #f0f7f4;
             --card-bg: #ffffff;
             --text-main: #1a2a3a;
@@ -16,11 +17,31 @@
             --border-color: #1d3557;
             --code-bg: #1e1e1e;
             --code-text: #d4d4d4;
+            --shadow-color: rgba(0,0,0,0.05);
+            --btn-bg: #ffffff;
+            
+            /* Подсветка синтаксиса (общая) */
             --keyword: #569cd6;
             --string: #ce9178;
             --comment: #6a9955;
             --method: #dcdcaa;
             --class: #4ec9b0;
+        }
+
+        [data-theme="dark"] {
+            /* Темная тема */
+            --bg-color: #12161a;
+            --card-bg: #1e242b;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --primary: #4ade80;
+            --primary-light: #1e3a2f;
+            --accent: #fbbf24;
+            --border-color: #334155;
+            --code-bg: #0f1115;
+            --code-text: #e2e8f0;
+            --shadow-color: rgba(0,0,0,0.3);
+            --btn-bg: #2a313a;
         }
 
         * {
@@ -36,6 +57,7 @@
             color: var(--text-main);
             line-height: 1.5;
             padding-bottom: 80px;
+            transition: background-color 0.3s, color 0.3s;
         }
 
         /* Header & Top Bar */
@@ -46,7 +68,8 @@
             top: 0;
             z-index: 100;
             border-bottom: 3px solid var(--border-color);
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            box-shadow: 0 4px 6px var(--shadow-color);
+            transition: background-color 0.3s, border-color 0.3s;
         }
 
         .header-top {
@@ -54,32 +77,52 @@
             justify-content: space-between;
             align-items: center;
             margin-bottom: 15px;
+            gap: 10px;
         }
 
         h1 {
-            font-size: 1.2rem;
-            color: var(--border-color);
+            font-size: 1.1rem;
+            color: var(--text-main);
             font-weight: 800;
             display: flex;
             align-items: center;
             gap: 10px;
+            white-space: nowrap;
         }
 
-        .mode-toggle {
+        .controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .mode-toggle, .theme-toggle {
             background: var(--primary-light);
             border: 2px solid var(--primary);
             color: var(--primary);
-            padding: 8px 12px;
+            padding: 6px 10px;
             border-radius: 20px;
             font-weight: bold;
             cursor: pointer;
             transition: all 0.3s ease;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-toggle {
+            padding: 6px 10px;
+            border-radius: 50%;
+            font-size: 1.1rem;
+            background: transparent;
+            border-color: var(--border-color);
+            color: var(--text-main);
         }
 
         .mode-toggle.active {
             background: var(--primary);
-            color: white;
+            color: var(--bg-color);
         }
 
         /* Search */
@@ -90,7 +133,9 @@
             border-radius: 12px;
             font-size: 1rem;
             outline: none;
-            transition: border-color 0.2s;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            transition: border-color 0.2s, background-color 0.3s;
         }
 
         .search-bar:focus {
@@ -104,12 +149,11 @@
             background: var(--card-bg);
             padding: 10px 15px;
             gap: 10px;
-            border-bottom: 2px solid #e0e0e0;
-            scrollbar-width: none; /* Firefox */
+            border-bottom: 2px solid var(--border-color);
+            scrollbar-width: none;
+            transition: background-color 0.3s, border-color 0.3s;
         }
-        .tabs::-webkit-scrollbar {
-            display: none; /* Safari and Chrome */
-        }
+        .tabs::-webkit-scrollbar { display: none; }
 
         .tab-btn {
             padding: 8px 16px;
@@ -125,13 +169,18 @@
 
         .tab-btn.active {
             background: var(--border-color);
-            color: white;
+            color: var(--bg-color);
+        }
+        
+        [data-theme="dark"] .tab-btn.active {
+            color: var(--text-main);
         }
 
         /* Progress Bar */
         .progress-container {
             padding: 15px 20px;
             background: var(--bg-color);
+            transition: background-color 0.3s;
         }
         .progress-text {
             display: flex;
@@ -143,7 +192,7 @@
         }
         .progress-bar-bg {
             height: 10px;
-            background: #e0e0e0;
+            background: var(--card-bg);
             border-radius: 5px;
             overflow: hidden;
             border: 1px solid var(--border-color);
@@ -170,7 +219,7 @@
             margin-bottom: 15px;
             overflow: hidden;
             box-shadow: 0 4px 0 var(--border-color);
-            transition: transform 0.1s;
+            transition: transform 0.1s, background-color 0.3s, border-color 0.3s, box-shadow 0.3s;
         }
         
         .card:active {
@@ -197,6 +246,7 @@
             color: var(--code-text);
             white-space: pre-wrap;
             word-break: break-word;
+            transition: background-color 0.3s;
         }
 
         /* Simple Syntax Highlighting */
@@ -208,8 +258,9 @@
 
         .explanation-wrapper {
             padding: 15px;
-            background-color: #fafafa;
-            border-top: 2px dashed #e0e0e0;
+            background-color: var(--bg-color);
+            border-top: 2px dashed var(--border-color);
+            transition: background-color 0.3s, border-color 0.3s;
         }
 
         .explanation-text {
@@ -221,8 +272,9 @@
             display: flex;
             gap: 10px;
             padding: 15px;
-            background: #f0f4f8;
+            background: var(--card-bg);
             border-top: 2px solid var(--border-color);
+            transition: background-color 0.3s, border-color 0.3s;
         }
 
         .btn {
@@ -235,11 +287,13 @@
             cursor: pointer;
             text-align: center;
             transition: all 0.2s;
-            background: white;
+            background: var(--btn-bg);
             color: var(--text-main);
         }
 
-        .btn-know.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .btn-know.active { background: var(--primary); color: var(--bg-color); border-color: var(--primary); }
+        [data-theme="dark"] .btn-know.active { color: #12161a; }
+        
         .btn-repeat.active { background: #e76f51; color: white; border-color: #e76f51; }
 
         .btn-show {
@@ -247,6 +301,11 @@
             border-color: var(--border-color);
             color: var(--border-color);
             width: 100%;
+        }
+        
+        [data-theme="dark"] .btn-show {
+            color: #12161a;
+            border-color: #12161a;
         }
 
         /* Learning Mode Classes */
@@ -283,6 +342,14 @@
             color: var(--text-muted);
             font-weight: bold;
         }
+        
+        /* Адаптивность для маленьких экранов */
+        @media (max-width: 400px) {
+            h1 { font-size: 1rem; }
+            .mode-toggle { font-size: 0.75rem; padding: 6px 8px; }
+            .header-top { flex-wrap: wrap; }
+            .controls { width: 100%; justify-content: space-between; }
+        }
     </style>
 </head>
 <body>
@@ -290,7 +357,10 @@
     <header>
         <div class="header-top">
             <h1>☕ Java: Гостиница</h1>
-            <button id="modeToggle" class="mode-toggle">Режим чтения</button>
+            <div class="controls">
+                <button id="themeToggle" class="theme-toggle" title="Сменить тему">🌙</button>
+                <button id="modeToggle" class="mode-toggle">Чтение</button>
+            </div>
         </div>
         <input type="text" id="searchInput" class="search-bar" placeholder="Поиск по коду или объяснению...">
     </header>
@@ -315,7 +385,6 @@
 
     <script>
         // --- DATA STRUCTURE ---
-        // Based on the provided text, mapping code to explanations.
         const courseData = {
             "Room.java": [
                 { id: "r1", code: "public class Room {", exp: "объявляется публичный класс Room. Он доступен из других классов программы (например, из Booking и HotelService)." },
@@ -558,32 +627,29 @@
         
         // Load progress from LocalStorage
         let progressData = JSON.parse(localStorage.getItem('javaCourseProgress')) || {};
+        
+        // Load theme from LocalStorage
+        const savedTheme = localStorage.getItem('javaCourseTheme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
 
         // Initialize DOM Elements
         const tabsContainer = document.getElementById('tabsContainer');
         const mainContainer = document.getElementById('mainContainer');
         const modeToggle = document.getElementById('modeToggle');
+        const themeToggle = document.getElementById('themeToggle');
         const searchInput = document.getElementById('searchInput');
         const progressPercent = document.getElementById('progressPercent');
         const progressFill = document.getElementById('progressFill');
 
-        // --- SYNTAX HIGHLIGHTER (Simple Regex) ---
+        // --- SYNTAX HIGHLIGHTER ---
         function highlightJava(code) {
-            // Escape HTML
             let escaped = code.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-            
-            // Strings
             escaped = escaped.replace(/(["'])(?:(?=(\\?))\2.)*?\1/g, '<span class="str">$&</span>');
-            // Comments
             escaped = escaped.replace(/(\/\/.*)/g, '<span class="com">$1</span>');
-            // Keywords
             const keywords = /\b(public|private|protected|class|enum|void|int|boolean|String|final|new|return|if|else|switch|case|default|break|try|catch|import|package|static|this)\b/g;
             escaped = escaped.replace(keywords, '<span class="kw">$&</span>');
-            // Classes (Capitalized words)
             escaped = escaped.replace(/\b([A-Z][a-zA-Z0-9_]*)\b/g, '<span class="cls">$1</span>');
-            // Methods (word followed by parenthesis)
             escaped = escaped.replace(/\b([a-zA-Z0-9_]+)(?=\()/g, '<span class="mth">$1</span>');
-
             return escaped;
         }
 
@@ -633,7 +699,6 @@
             let hasResults = false;
 
             cards.forEach(card => {
-                // Search filter
                 if (searchQuery && !card.code.toLowerCase().includes(searchQuery.toLowerCase()) && !card.exp.toLowerCase().includes(searchQuery.toLowerCase())) {
                     return;
                 }
@@ -644,12 +709,10 @@
                 cardEl.className = `card ${status !== 'unseen' ? status : ''}`;
                 cardEl.id = `card-${card.id}`;
 
-                // Code block
                 const codeEl = document.createElement('div');
                 codeEl.className = 'code-block';
                 codeEl.innerHTML = highlightJava(card.code);
 
-                // Explanation wrapper
                 const expWrapper = document.createElement('div');
                 expWrapper.className = 'explanation-wrapper';
                 
@@ -658,7 +721,6 @@
                 expText.textContent = card.exp;
                 expWrapper.appendChild(expText);
 
-                // Actions (Learn Mode only)
                 const actionsEl = document.createElement('div');
                 actionsEl.className = 'actions';
 
@@ -689,14 +751,13 @@
                     btnRepeat.classList.add('active');
                     btnKnow.classList.remove('active');
                     expWrapper.classList.remove('show');
-                    btnShow.style.display = 'block'; // Force show button to reappear if they repeat
+                    btnShow.style.display = 'block';
                 };
 
                 actionsEl.appendChild(btnShow);
                 actionsEl.appendChild(btnKnow);
                 actionsEl.appendChild(btnRepeat);
 
-                // Assemble Card
                 cardEl.appendChild(codeEl);
                 cardEl.appendChild(expWrapper);
                 cardEl.appendChild(actionsEl);
@@ -712,18 +773,26 @@
         }
 
         // --- EVENT LISTENERS ---
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('javaCourseTheme', newTheme);
+            themeToggle.textContent = newTheme === 'light' ? '🌙' : '☀️';
+        });
+
         modeToggle.addEventListener('click', () => {
             isLearningMode = !isLearningMode;
             if (isLearningMode) {
                 document.body.classList.add('learning-mode');
-                modeToggle.textContent = 'Режим заучивания';
+                modeToggle.textContent = 'Заучивание';
                 modeToggle.classList.add('active');
             } else {
                 document.body.classList.remove('learning-mode');
-                modeToggle.textContent = 'Режим чтения';
+                modeToggle.textContent = 'Чтение';
                 modeToggle.classList.remove('active');
             }
-            renderCards(); // Re-render to apply default states
+            renderCards();
         });
 
         searchInput.addEventListener('input', (e) => {
@@ -732,6 +801,9 @@
         });
 
         // --- INIT ---
+        // Set initial icon based on theme
+        themeToggle.textContent = savedTheme === 'light' ? '🌙' : '☀️';
+        
         renderTabs();
         renderCards();
 
